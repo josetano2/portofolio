@@ -49,6 +49,7 @@ import travelohi10 from "@/lib/images/TraveloHI/Details/10.png";
 import travelohi11 from "@/lib/images/TraveloHI/Details/11.png";
 import travelohi12 from "@/lib/images/TraveloHI/Details/12.png";
 import travelohi13 from "@/lib/images/TraveloHI/Details/13.png";
+import travelohi14 from "@/lib/images/TraveloHI/Details/14.png";
 
 import recall1 from "@/lib/images/Recall/Details/1.png";
 import recall2 from "@/lib/images/Recall/Details/2.png";
@@ -218,6 +219,7 @@ export const projectContents: { [key: string]: IProject } = {
       travelohi11,
       travelohi12,
       travelohi13,
+      travelohi14,
     ],
   },
   noteki: {
