@@ -1,0 +1,83 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import me from "@/lib/images/AboutMe/me.png";
+import { getProfile } from "@/lib/contents/localized";
+import StackCard from "@/components/astro/StackCard.astro";
+import { Image } from "astro:assets";
+import Footer from "@/components/astro/Footer.astro";
+import { langPaths, toLang, ui } from "@/lib/i18n";
+
+export const getStaticPaths = langPaths;
+
+const lang = toLang(Astro.params.lang);
+const t = ui[lang];
+const { myself, techStacks, achievements, experiences } = getProfile(lang);
+
+const lists = [
+  { title: t.achievements, items: achievements },
+  { title: t.experience, items: experiences },
+];
+---
+
+<Layout title={t.aboutTitle}>
+  <div class="rise frame mt-2 p-3" data-cursor-text={ui[lang].greetings[0]}>
+    <Image
+      class="aspect-[4/3] w-full object-cover object-[50%_58%] sm:aspect-[21/9]"
+      src={me}
+      alt={t.portraitAlt}
+      widths={[640, 1280, 2000]}
+      sizes="(min-width: 1152px) 1060px, 92vw"
+      loading="eager"
+    />
+  </div>
+
+  <div class="rise mt-10 grid gap-4 md:grid-cols-[1fr_2fr] md:gap-12" style="--n:1">
+    <h1 class="title">{t.aboutTitle}</h1>
+    <p class="copy md:pt-2">{myself}</p>
+  </div>
+
+  <section class="rise mt-20" style="--n:2">
+    <h2 class="heading">{t.techTitle}</h2>
+    <div class="mt-6">
+      {
+        techStacks.map((category) => (
+          <div class="grid gap-4 border-t-2 border-ink/10 py-6 md:grid-cols-[1fr_2fr] md:gap-12">
+            <h3 class="text-muted">{category.title}</h3>
+            <ul class="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
+              {category.stacks.map((stack) => (
+                <StackCard stack={stack} />
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <div class="mt-16 grid gap-16 md:grid-cols-2">
+    {
+      lists.map(({ title, items }) => (
+        <section>
+          <h2 class="heading">{title}</h2>
+          <ul class="mt-6">
+            {items.map((item) => {
+              const [name, place] = item.name.split("@");
+              return (
+                <li data-reveal class="flex items-baseline justify-between gap-6 border-t-2 border-ink/10 py-4">
+                  <div>
+                    <p class="text-ink">{name}</p>
+                    {place && <p class="text-sm text-muted">{place}</p>}
+                  </div>
+                  <span class="whitespace-nowrap text-sm tabular-nums text-muted">
+                    {item.year}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+  <Footer />
+</Layout>

@@ -265,7 +265,7 @@ export const projectContents: { [key: string]: IProject } = {
     ],
   },
   sunshine: {
-    name: "Sunshine 🌞",
+    name: "Sunshine",
     description: "Web3 Application",
     explanation: `
      Sunshine is a real-time chat application developed on the Internet Computer using the Motoko programming language. It enables user interactions through integrated Internet Identity 

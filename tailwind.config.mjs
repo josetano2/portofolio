@@ -1,16 +1,19 @@
+const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: ["class"],
   content: ["./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}"],
   theme: {
     extend: {
-      lexend: ["Lexend", "open-sans"],
-      backgroundSize: {
-        "custom-size": "70px 70px",
-      },
-      backgroundImage: {
-        "custom-grid":
-          "`radial-gradient(circle, rgba(0, 0, 0, 0.25) 1px, rgba(0, 0, 0, 0) 1px)`",
+      colors: {
+        page: token("page"),
+        card: token("card"),
+        raised: token("raised"),
+        ink: token("ink"),
+        soft: token("soft"),
+        muted: token("muted"),
+        accent: token("accent"),
       },
     },
   },

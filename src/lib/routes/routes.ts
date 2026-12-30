@@ -1,18 +1,18 @@
 export const Routes = [
   {
-    name: "Home",
+    name: { en: "Home", ja: "ホーム" },
     path: "/",
   },
   {
-    name: "Projects",
+    name: { en: "Projects", ja: "制作物" },
     path: "/projects",
   },
   {
-    name: "About Me",
+    name: { en: "About Me", ja: "プロフィール" },
     path: "/about-me",
   },
   // {
-  //   name: "Gallery",
+  //   name: { en: "Gallery", ja: "ギャラリー" },
   //   path: "/gallery",
   // },
 ];

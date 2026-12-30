@@ -1,10 +1,16 @@
 ---
 import GetInTouch from "@/components/astro/GetInTouch.astro";
+import { toLang, ui } from "@/lib/i18n";
+
+const t = ui[toLang(Astro.params.lang)];
 ---
 
-<footer class="flex flex-col items-center gap-3 mt-auto">
-  <p class="text-lg text-slate-700 dark:text-slate-300">
-    Get in touch with me!
+<footer
+  class="mt-24 flex flex-wrap items-center justify-between gap-4 border-t-2 border-ink py-8"
+>
+  <p class="text-lg font-medium text-ink">
+    <span class="text-accent" aria-hidden="true">&gt;</span>
+    {t.contact}
   </p>
   <GetInTouch />
 </footer>

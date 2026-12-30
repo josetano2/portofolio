@@ -1,0 +1,164 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Footer from "@/components/astro/Footer.astro";
+import { getImage, Image } from "astro:assets";
+import { FaGithub, FaGlobe, FaRegFileLines } from "react-icons/fa6";
+import { getProjects } from "@/lib/contents/localized";
+import { langPaths, localPath, toLang, ui } from "@/lib/i18n";
+
+export const getStaticPaths = () =>
+  langPaths().flatMap(({ params }) =>
+    Object.keys(getProjects("en")).map((project) => ({
+      params: { ...params, project },
+    })),
+  );
+
+const lang = toLang(Astro.params.lang);
+const t = ui[lang];
+const project = getProjects(lang)[Astro.params.project];
+
+const links = [
+  { label: t.demo, href: project.demo, icon: FaGlobe },
+  { label: t.repo, href: project.githubRepo, icon: FaGithub },
+  { label: t.docs, href: project.docs, icon: FaRegFileLines },
+].filter((l) => l.href);
+
+const gallery = await Promise.all(
+  (project.imageDetails ?? []).map(async (src) => ({
+    src,
+    full: await getImage({ src, width: Math.min(src.width, 1920) }),
+  })),
+);
+---
+
+<Layout title={project.name}>
+  <a
+    href={localPath("/projects", lang)}
+    data-cursor-icon=" "
+    class="mt-2 w-fit py-2 text-sm font-medium text-muted transition-colors hover:text-accent"
+  >
+    &larr; {t.allProjects}
+  </a>
+  <h1 class="title rise pb-8 pt-2">
+    <span class="text-accent" aria-hidden="true">&gt;</span>
+    {project.name}
+  </h1>
+
+  <div class="rise frame p-3" style="--n:1">
+    <Image
+      class="w-full"
+      src={project.thumbnail}
+      alt={project.name}
+      widths={[640, 1280, 2000]}
+      sizes="(min-width: 1152px) 1060px, 92vw"
+      loading="eager"
+    />
+  </div>
+
+  <div class="rise mt-10 grid gap-10 md:grid-cols-[1fr_16rem] md:gap-16" style="--n:2">
+    <div class="copy space-y-6">
+      {project.explanation.split("~").map((paragraph) => <p>{paragraph}</p>)}
+    </div>
+
+    <dl class="space-y-6 md:order-last">
+      <div>
+        <dt class="text-sm text-muted">{t.type}</dt>
+        <dd class="mt-1 text-ink">{project.description}</dd>
+      </div>
+      <div>
+        <dt class="text-sm text-muted">{t.stack}</dt>
+        <dd>
+          <ul class="mt-2 space-y-2 text-ink">
+            {
+              project.stacks.map((s) => (
+                <li class="flex items-center gap-3">
+                  <s.icon className="text-soft" size={20} aria-hidden="true" />
+                  {s.name}
+                </li>
+              ))
+            }
+          </ul>
+        </dd>
+      </div>
+      <div>
+        <dt class="text-sm text-muted">{t.links}</dt>
+        <dd>
+          <ul class="mt-1 text-ink">
+            {
+              links.map((l) => (
+                <li>
+                  <a
+                    href={l.href}
+                    target="_blank"
+                    data-cursor-icon=" "
+                    class="flex items-center gap-3 py-1 underline decoration-muted underline-offset-4 transition-colors hover:text-accent"
+                  >
+                    <l.icon size={20} aria-hidden="true" />
+                    {l.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </dd>
+      </div>
+    </dl>
+  </div>
+
+  {
+    gallery.length > 0 && (
+      <ul class="mt-16 grid gap-6 sm:grid-cols-2">
+        {gallery.map(({ src, full }, i) => (
+          <li data-reveal>
+            <button
+              type="button"
+              class="lightbox-trigger frame lift block w-full p-2"
+              data-full={full.src}
+              data-cursor-text={t.view}
+            >
+              <Image
+                class="aspect-video w-full object-cover"
+                src={src}
+                alt={`${project.name} ${t.screenshot} ${i + 1}`}
+                widths={[640, 1120]}
+                sizes="(min-width: 1152px) 530px, (min-width: 640px) 46vw, 92vw"
+              />
+            </button>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  <dialog
+    id="lightbox"
+    data-lenis-prevent
+    class="max-h-none max-w-none bg-transparent p-0 backdrop:bg-black/85"
+  >
+    <button type="button" aria-label={t.close} class="block cursor-zoom-out">
+      <img
+        class="max-h-[88vh] max-w-[92vw] border-2 border-white object-contain"
+        alt=""
+      />
+    </button>
+  </dialog>
+  <Footer />
+</Layout>
+
+<script>
+  const dialog = document.getElementById("lightbox") as HTMLDialogElement;
+  const image = dialog.querySelector("img")!;
+
+  document
+    .querySelectorAll<HTMLButtonElement>(".lightbox-trigger")
+    .forEach((trigger) => {
+      trigger.addEventListener("click", () => {
+        image.src = trigger.dataset.full!;
+        image.alt = trigger.querySelector("img")!.alt;
+        dialog.showModal();
+      });
+    });
+
+  // Image and backdrop both close it; Escape is native to <dialog>.
+  dialog.addEventListener("click", () => dialog.close());
+</script>

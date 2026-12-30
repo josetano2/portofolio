@@ -11,8 +11,10 @@ import vercel from "@astrojs/vercel/serverless";
 
 // https://astro.build/config
 export default defineConfig({
+  site: "https://josetano.dev",
   integrations: [tailwind(), react(), mdx(), icon()],
-  output: "server",
+  output: "hybrid",
+  prefetch: true,
   adapter: vercel({
     webAnalytics: { enabled: true },
   }),
