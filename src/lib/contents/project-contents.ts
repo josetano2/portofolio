@@ -114,7 +114,7 @@ export const stackContents: IStack[] = [
     icon: TbBrandGolang,
   },
   {
-    name: "Postgresql",
+    name: "PostgreSQL",
     icon: DiPostgresql,
   },
   {
@@ -194,14 +194,12 @@ export const projectContents: { [key: string]: IProject } = {
       stackContents[5],
     ],
     explanation: `
-      TraveloHI is a fullstack web application that offers users to book flights and reserve hotel rooms online, similar to many other e-commerce platforms. 
-      TraveloHI is a project to replicate the famous Traveloka.com. Users can use promo, view their transaction history, view their current active ticket, 
-      view bookings, search & filter multiple hotels and flights, and much more! A cool feature on this web is users can upload a specific scenery photo,
-      and an AI can predict the image that is given by the user.~
+      TraveloHI is a full-stack web app for booking flights and hotel rooms, built as a replica of Traveloka.com.
+      Users can search and filter hotels and flights, apply promo codes, and see their bookings, active tickets and transaction history.
+      They can also upload a photo of a landscape, and an AI model identifies it.~
 
-      The frontend of this website is created by utilizing React and SCSS. Meanwhile the backend part is created by using Go and Flask. The web application
-      utilizes REST API powered by PostgreSQL for database management. For the model itself, it utilizes the AlexNet Model. Lastly, it utilizes JWT authentication 
-      for user access and storing cookies.
+      The frontend uses React and SCSS, and the backend uses Go and Flask, with a REST API and a PostgreSQL database.
+      The image model is AlexNet. Sign-in uses JWT, stored in cookies.
     `,
     thumbnail: traveloHIThumbnail,
     githubRepo: "https://github.com/josetano2/TraveloHI",
@@ -226,29 +224,27 @@ export const projectContents: { [key: string]: IProject } = {
     name: "Noteki",
     description: "Web Application",
     explanation: `
-      Noteki is an AI-powered web application that transforms study notes into high-quality Anki flashcards. It leverages AI to refine and correct notes, generate clear explanations, 
-      and create contextual examples that may be missing from the original material. By automating the flashcard creation process, Noteki helps learners study more efficiently and retain 
-      information more effectively. I primarily use it to generate Japanese grammar flashcards while preparing for the JLPT.
+      Noteki is a web app that uses AI to turn study notes into Anki flashcards. It corrects the notes, adds clear explanations,
+      and writes example sentences where the original has none, so making cards takes less time.
+      I mainly use it to make Japanese grammar cards while I study for the JLPT.
     `,
     stacks: [stackContents[0], stackContents[4], stackContents[16]],
     thumbnail: notekiThumbnail,
     githubRepo: "https://github.com/josetano2/noteki",
     imageDetails: [noteki1, noteki2],
-    demo: "https://noteki.josetano.dev/",
+    // demo: "https://noteki.josetano.dev/", // does not load
   },
   easywork: {
     name: "EasyWork",
     description: "Web Application",
     explanation: `
-      EasyWork is an AI-powered application designed to reduce unemployment and address the wage gap in Indonesia. In recent years, unemployment has become a growing issue, 
-      exacerbated by a lack of financial literacy, formal education, and accessible skill development resources. This challenge affects not only individuals with limited 
-      skills but also those who are qualified yet struggle to find employment. Recognizing this, our team was inspired to create a platform that connects people with job 
-      opportunities, helping them secure meaningful employment.~
+      EasyWork is an AI-powered app that matches people in Indonesia with jobs. Unemployment there is made worse by limited access to
+      financial literacy, formal education and skills training, and it also affects qualified people who still cannot find work.
+      Our team wanted to help both groups find a job.~
 
-      EasyWork is designed to be user-friendly. Users can input their educational background, work experience, and other relevant details, and the app determines their suitability 
-      for various job opportunities. Our web application leverages Large Language Models, vector databases, and Pinecone AI to automate the job search process, delivering personalized 
-      job matches efficiently. The frontend is built using Next.js and Tailwind. EasyWork is created over the course of 36 hours for the Garudahacks Hackathon, created
-      by a group of 4 people which are Christopher Alden, Darryl Christopher, and Theo Justin.
+      Users enter their education, work experience and other details, and the app works out which jobs suit them. It uses large language models
+      and a Pinecone vector database to find the matches. The frontend is built with Next.js and Tailwind.
+      I made it in 36 hours at the Garudahacks hackathon with Christopher Alden, Darryl Christopher and Theo Justin.
     `,
     stacks: [stackContents[3], stackContents[4]],
     thumbnail: easyWorkThumbnail,
@@ -265,16 +261,15 @@ export const projectContents: { [key: string]: IProject } = {
     ],
   },
   sunshine: {
-    name: "Sunshine 🌞",
+    name: "Sunshine",
     description: "Web3 Application",
     explanation: `
-     Sunshine is a real-time chat application developed on the Internet Computer using the Motoko programming language. It enables user interactions through integrated Internet Identity 
-     verification and supports cryptocurrency transactions. Additionally, Sunshine offers interactive gaming features to enhance user engagement and fun. Sunshine also utilizes Internet 
-     Identity for authentication. With Internet Identity, users do not need to rely on traditional usernames and passwords; instead, they can authenticate their identity using biometric data.~
+      Sunshine is a real-time chat app on the Internet Computer. People can chat, send cryptocurrency and play games together.
+      They sign in with Internet Identity, which uses biometrics instead of a username and password.~
 
-    The frontend of the application is built using React and Tailwind, while the backend, which handles all incoming messages, is powered by Motoko, a language specifically designed 
-    for the Internet Computer. Sunshine is created by a group of 3 people which are Theo Justin, and Ryan Wantouw.
-     `,
+      The frontend uses React and Tailwind. The backend, which handles every incoming message, is written in Motoko, a language designed
+      for the Internet Computer. I built it with Theo Justin and Ryan Wantouw.
+    `,
     stacks: [stackContents[0], stackContents[4]],
     thumbnail: sunshineThumbnail,
     githubRepo: "https://github.com/josetano2/sunshine",
@@ -285,30 +280,36 @@ export const projectContents: { [key: string]: IProject } = {
     name: "CropWhisper",
     description: "Web Application",
     explanation: `
-     CropWhisper is an end-to-end multimodal agentic AI system that helps smallholder farmers identify and treat crop diseases without needing an agronomist, a soil lab, or any agricultural training. 
-     The farmer provides photos of their affected crop, a short description of the problem, and their location. CropWhisper handles the rest. An 8-agent pipeline powered by Qwen3-VL and Qwen3 Reasoning — served via vLLM on AMD Instinct MI300X GPUs — 
-     works through the problem in stages. A Vision-Language agent produces a forensic, bias-free visual description of the crop. A Diagnosis agent cross-references that against the farmer's statement, real soil data from the ISRIC SoilGrids global database, 
-     and a RAG database of 190 confirmed disease cases. A Verification agent stress-tests the diagnosis. Finally, an Action Plan agent produces a prioritized report with immediate steps, cost estimates, a 7-day monitoring checklist, and escalation criteria. 
-     When confidence is low, the system asks for more evidence. A second 4-agent follow-up pipeline accepts new photos, re-analyzes the case, and returns a diff-style update explicitly tagging each change as CONTRADICT, MODIFY, or KEEP. This cascades until 
-     the diagnosis is confident. The production vision is a mobile app with real-time camera, voice I/O in the farmer's local language, GPS auto-detection, and offline-first triage — designed for 2G/3G and zero literacy requirements. Built on AMD Instinct 
-     MI300X, ROCm, vLLM, Qwen3-VL, Qwen3 Reasoning, LangGraph, and Supabase.
-     `,
+      CropWhisper is a multimodal AI system that helps smallholder farmers identify and treat crop diseases without an agronomist,
+      a soil lab or agricultural training. The farmer sends photos of the crop, a short description of the problem and their location.~
+
+      Eight agents then work through the problem in stages, using Qwen3-VL and Qwen3 Reasoning, served with vLLM on AMD Instinct MI300X GPUs.
+      A vision-language agent describes what the crop looks like. A diagnosis agent compares that with the farmer's description, soil data from
+      the ISRIC SoilGrids database, and a RAG database of 190 confirmed disease cases. A verification agent tests the diagnosis. Finally,
+      an action plan agent writes a report with immediate steps, cost estimates, a 7-day monitoring checklist and when to call an expert.~
+
+      When confidence is low, the system asks for more evidence. Four follow-up agents analyze the new photos and mark each change to the
+      diagnosis as CONTRADICT, MODIFY or KEEP. This repeats until the diagnosis is confident.~
+
+      The goal is a mobile app with a live camera, voice in the farmer's own language, GPS and offline triage, designed for 2G and 3G networks
+      and for people who cannot read. It is built with AMD Instinct MI300X, ROCm, vLLM, Qwen3-VL, Qwen3 Reasoning, LangGraph and Supabase.
+    `,
     stacks: [stackContents[17], stackContents[18]],
     thumbnail: cropWhisperThumbnail,
     githubRepo: "https://github.com/nenlitiochristian/cropwhisper",
-    demo: "https://lablab.ai/ai-hackathons/amd-developer/ikan-solo/cropwhisper",
+    // The page was removed.
+    // demo: "https://lablab.ai/ai-hackathons/amd-developer/ikan-solo/cropwhisper",
   },
   recall: {
     name: "Recall",
     description: "Mobile Application",
     explanation: `
-      Recall is a mobile app for sharing and optimizing flashcards online, utilizing the Supermemo2 Algorithm to boost learning efficiency. Recall was created
-      to enable people who want to learn new things quickly and efficiently. Recall is efficient since it utilizes Spaced Repetition System (SRS) algorithm 
-      to determine what the user should review now. Users can create a deck for their studying purposes, or they can view all of the available decks online
-      created by other users. Users can review their cards and see the summary of their review, which utilizes SM2 algorithm at the backend.~
+      Recall is a mobile app for studying and sharing flashcards. It uses spaced repetition, based on the SuperMemo 2 (SM-2) algorithm,
+      to decide which cards to review next. Users can make their own decks or study decks that other people have shared,
+      and they see a summary after each review.~
 
-      Recall was created in Android and uses Kotlin, we also utilize the Jetpack Compose Framework on creating the layout of the application. Meanwhile the backend
-      is created by using Firebase and Java Spring. Recall is created by a group of 2 people, myself and Darren Maverick.
+      It is an Android app written in Kotlin, with Jetpack Compose for the interface and Firebase and Java Spring for the backend.
+      I built it with Darren Maverick.
     `,
     stacks: [stackContents[6], stackContents[7]],
     thumbnail: recallThumbnail,
@@ -332,14 +333,13 @@ export const projectContents: { [key: string]: IProject } = {
     name: "The Adventure of TPA",
     description: "Game",
     explanation: `
-      The Adventure of Tim, Patrick, and Araszkiewicz (TPA) is a quest based RPG developed in Unity, featuring a dynamic battle system and immersive environment.
-      The game follows the journey of three characters: Tim, a brave knight; Patrick, a dog knight; and Araszkiewicz, a wizard. Players can explore the town to accept
-      quests, or to buy potions to enhance their character. One of the available quests is to defend crystals from the upcoming enemies. The goal is to kill the enemy
-      as many as possible to earn points. The game will end when either the crystal is destroyed, or all three characters die. After a game ends, the player can earn
-      in-game money based on their performance.~
+      The Adventure of Tim, Patrick, and Araszkiewicz (TPA) is a quest-based RPG made in Unity. It follows three characters: Tim, a brave knight;
+      Patrick, a dog knight; and Araszkiewicz, a wizard. Players explore the town, accept quests and buy potions to strengthen their characters.
+      In one quest they defend crystals from waves of enemies and earn points for each one they defeat. The game ends when the crystal is destroyed
+      or all three characters die, and players earn in-game money based on how well they did.~
 
-      The Adventure of TPA is created by using Unity and C#. It uses multiple algorithms for world design and pathfinding. The game uses Binary Space Partitioning (BSP),
-      and Prim to generate random obstacles on the map, and A* algorithm for the enemies' pathfinding.
+      It is made with Unity and C#. Binary Space Partitioning (BSP) and Prim's algorithm place random obstacles on the map,
+      and enemies find their way with A*.
     `,
     stacks: [stackContents[8], stackContents[9]],
     thumbnail: theAdventureOfTPAThumbnail,
@@ -379,15 +379,12 @@ export const projectContents: { [key: string]: IProject } = {
     name: "TarZaN",
     description: "Game",
     explanation: `
-     TarZan is an RPG and tower defense game developed in Unity. Players can explore diverse biomes, tame wild animals,
-     and mainly, engage in tower defense scenarios where waves of enemies challenge their defenses. Over time, players would
-     get XP from the tower defense game mode. The player's objective is to defend the treehouse from these enemies.
-     Once they are ready, they can challenge the final boss to conclude the game. Aside from the tower defense mode, players 
-     can explore the biomes by walking, running, climbing, and even grappling. Players can tame pets to help them throughout the gameplay.~
+      TarZaN is an RPG and tower defense game made in Unity. Players defend a treehouse from waves of enemies and earn XP,
+      and when they are ready they challenge the final boss. Outside the tower defense mode they can explore different biomes by walking, running,
+      climbing and grappling, and tame wild animals that help them along the way.~
 
-     TarZan is created by using Unity and C#. It also utilizes various algorithms throughout the game, which are Wave Function Collapse
-     (WFC) to generate the obstacles, and A* for optimizing the enemies' pathfinding towards the treehouse. Lastly, the game uses NavMesh
-     for the wild animal's movement and pathfinding.
+      It is made with Unity and C#. Wave Function Collapse (WFC) generates the obstacles, A* guides enemies to the treehouse,
+      and NavMesh moves the wild animals.
     `,
     stacks: [stackContents[8], stackContents[9]],
     thumbnail: tarzanThumbnail,
@@ -409,16 +406,13 @@ export const projectContents: { [key: string]: IProject } = {
   sunshinefi: {
     name: "SunshineFi",
     explanation: `
-      SunshineFi is a SocialFi and Crowdfunding platform that revolutionizes how projects are funded and managed on the blockchain. Our platform offers 
-      seamless project prototype submission while integrating AI-driven sentiment analysis (NLP) to monitor and evaluate community feedback. By detecting 
-      negative comments, such as those related to disturbing content or potential scams, SunshineFi automatically manages these flagged posts through a DAO system, 
-      ensuring that only trustworthy projects are promoted. Once a project is validated and stored in our dApp, users can crowdfund it, driving innovation 
-      and growth in the Web3 space.~
+      SunshineFi is a social and crowdfunding platform for blockchain projects. Teams post a prototype, and AI sentiment analysis (NLP) reads the
+      community's comments. When comments point to disturbing content or a possible scam, the post is flagged and handled through a DAO.
+      Projects that are approved are stored in the dApp, where users can fund them.~
 
-      The frontend of the application is built using React and Tailwind, while the backend, which handles all the posts available, is powered by Motoko, a language 
-      specifically designed for the Internet Computer. Just like Sunshine, SunshineFi also utilizes Internet Identity to identify and authenticate users who use
-      our web. SunshineFi is created over the course of 36 hours for the Chain Fusion HackerHouse Hackathon at Bali, built by a group of 3 people, Theo Justin and
-      Ryan Wantouw.
+      The frontend uses React and Tailwind. The backend, which handles every post, is written in Motoko, a language designed for the
+      Internet Computer. Like Sunshine, it uses Internet Identity for sign-in. I built it in 36 hours at the Chain Fusion HackerHouse
+      hackathon in Bali with Theo Justin and Ryan Wantouw.
     `,
     description: "Web3 Application",
     stacks: [stackContents[0], stackContents[4], stackContents[5]],
@@ -464,19 +458,18 @@ export const projectContents: { [key: string]: IProject } = {
   // },
 };
 
-export const myself = `Hello, my name is Jose Jonathan Tano, a computer science
-    graduate with a passion for technologies and learning.
-    My focus right now is to master my skills in web development, aiming
-    to create user-friendly, efficient, and elegant software.`;
+export const myself = `I'm Jose Jonathan Tano, a computer science graduate who enjoys
+    learning new technologies. Right now I'm focused on web development, and on making
+    software that is easy to use, efficient and well designed.`;
 
 export const achievements: IAchievement[] = [
   {
-    name: "2nd Winner of CodeFest Hackathon 3.0",
+    name: "2nd place, CodeFest Hackathon 3.0",
     year: "2024",
     certifImage: codefestCertif,
   },
   {
-    name: "2nd Winner of CodeFest Chain Fusion Hackathon",
+    name: "2nd place, CodeFest Chain Fusion Hackathon",
     year: "2024",
   },
   {

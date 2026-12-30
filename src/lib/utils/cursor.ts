@@ -5,7 +5,7 @@ MouseFollower.registerGSAP(gsap);
 
 export var cursor: MouseFollower;
 
-if (!/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+if (matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) {
   cursor = new MouseFollower({
     el: null,
     container: document.body,

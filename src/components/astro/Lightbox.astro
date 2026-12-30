@@ -1,0 +1,70 @@
+---
+import { FiChevronLeft, FiChevronRight, FiX } from "react-icons/fi";
+import { toLang, ui } from "@/lib/i18n";
+
+// Opens any .lightbox-trigger on the page: its data-full picture, with the alt of its own img.
+// Previous and next walk through the triggers of the same list.
+const t = ui[toLang(Astro.params.lang)];
+const control =
+  "grid h-12 w-12 place-items-center border-2 border-white bg-black text-white transition-colors [@media(hover:hover)]:hover:bg-white [@media(hover:hover)]:hover:text-black focus-visible:outline-white";
+---
+
+<dialog
+  id="lightbox"
+  data-lenis-prevent
+  class="h-dvh max-h-none w-screen max-w-none cursor-zoom-out flex-col items-center gap-4 bg-transparent p-4 backdrop:bg-black/85 open:flex"
+>
+  <div class="grid min-h-0 w-full flex-1 place-items-center">
+    <img class="max-h-[calc(100dvh-6rem)] max-w-full border-2 border-white object-contain" alt="" />
+  </div>
+  <div class="flex cursor-auto items-center gap-3 text-white" data-controls>
+    <button type="button" data-step="-1" aria-label={t.previous} class={control}>
+      <FiChevronLeft size={22} aria-hidden="true" />
+    </button>
+    <p class="min-w-16 text-center text-sm tabular-nums" aria-live="polite" data-count></p>
+    <button type="button" data-step="1" aria-label={t.next} class={control}>
+      <FiChevronRight size={22} aria-hidden="true" />
+    </button>
+    <button type="button" data-dismiss aria-label={t.close} class={control}>
+      <FiX size={22} aria-hidden="true" />
+    </button>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.getElementById("lightbox") as HTMLDialogElement;
+  const image = dialog.querySelector("img")!;
+  const count = dialog.querySelector<HTMLElement>("[data-count]")!;
+  const steps = dialog.querySelectorAll<HTMLElement>("[data-step]");
+  let group: HTMLElement[] = [];
+  let index = 0;
+
+  const show = (to: number) => {
+    index = (to + group.length) % group.length;
+    image.src = group[index].dataset.full!;
+    image.alt = group[index].querySelector("img")!.alt;
+    count.textContent = `${index + 1} / ${group.length}`;
+  };
+
+  document.querySelectorAll<HTMLElement>(".lightbox-trigger").forEach((trigger) => {
+    trigger.addEventListener("click", () => {
+      group = [...trigger.closest("ul")!.querySelectorAll<HTMLElement>(".lightbox-trigger")];
+      [count, ...steps].forEach((el) => (el.hidden = group.length < 2));
+      show(group.indexOf(trigger));
+      dialog.showModal();
+      dialog.querySelector<HTMLElement>("[data-dismiss]")!.focus();
+    });
+  });
+
+  // The picture and the space around it close the viewer; Escape is native to <dialog>.
+  dialog.addEventListener("click", (e) => {
+    const target = e.target as Element;
+    const step = target.closest<HTMLElement>("[data-step]");
+    if (step) show(index + Number(step.dataset.step));
+    else if (target.closest("[data-dismiss]") || !target.closest("[data-controls]")) dialog.close();
+  });
+  dialog.addEventListener("keydown", (e) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (step) show(index + step);
+  });
+</script>

@@ -1,162 +1,114 @@
 ---
-import Navbar from "../components/react/Navbar";
-import ThemeToggle from "../components/react/ThemeToggle";
-import "../styles/index.scss";
+import "@fontsource-variable/lexend";
+import "@/styles/index.scss";
+import Navbar from "@/components/astro/Navbar.astro";
+import { basePath, localPath, toLang, ui } from "@/lib/i18n";
 
-const { title = "Jose Jonathan Tano" } = Astro.params;
+interface Props {
+  title?: string;
+}
+
+const { title } = Astro.props;
+const lang = toLang(Astro.params.lang);
+const t = ui[lang];
+const path = basePath(Astro.url.pathname);
+const pageTitle = title ? `${title} | Jose Jonathan Tano` : "Jose Jonathan Tano";
+const url = (l: "en" | "ja") => new URL(localPath(path, l), Astro.site).href;
 ---
 
-<html lang="en">
+<!doctype html>
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.ico" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/favicon.ico" />
-    <meta
-      name="description"
-      content="Jose Jonathan Tano - Computer Science Student & Developer."
-    />
-    <meta property="og:title" content={title} />
-    <meta
-      property="og:description"
-      content="Jose Jonathan Tano - Computer Science Student & Developer"
-    />
+    {
+      path !== "/404" && (
+        <>
+          <link rel="canonical" href={url(lang)} />
+          <link rel="alternate" hreflang="en" href={url("en")} />
+          <link rel="alternate" hreflang="ja" href={url("ja")} />
+        </>
+      )
+    }
+    <meta name="description" content={t.metaDescription} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={t.metaDescription} />
     <meta property="og:type" content="website" />
-    <title>{title}</title>
+    <title>{pageTitle}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    {/* Fetched early on English pages, so switching language does not wait for it. */}
+    <link
+      rel={lang === "ja" ? "stylesheet" : "prefetch"}
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"
+    />
     <script is:inline>
       const savedTheme = localStorage.getItem("theme");
       const prefersDark = window.matchMedia(
         "(prefers-color-scheme: dark)"
       ).matches;
-      const theme = savedTheme || (prefersDark ? "dark" : "light");
-
-      if (theme === "dark") {
+      if (savedTheme ? savedTheme === "dark" : prefersDark) {
         document.documentElement.classList.add("dark");
+      }
+      // Set before first paint, so the cover is already closed when the page appears.
+      const cover = sessionStorage.getItem("enter");
+      if (cover) {
+        sessionStorage.removeItem("enter");
+        document.documentElement.dataset.enter = cover;
       }
     </script>
   </head>
-  <body
-    class="w-screen min-h-screen flex bg-custom-grid bg-custom-size bg-white dark:bg-slate-900 overflow-x-hidden transition-colors duration-300"
-  >
-    <!-- Decorative Blurry Glows -->
-    <div
-      class="fixed top-0 left-0 w-96 h-96 bg-pink-300 dark:bg-pink-600 dark:opacity-20 rounded-full opacity-30 blur-3xl -translate-x-1/4 -translate-y-1/4 pointer-events-none"
+  <body class="flex min-h-screen flex-col overflow-x-hidden bg-page text-soft">
+    <a
+      href="#content"
+      class="sr-only z-50 bg-card px-4 py-2 text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >{t.skip}</a
     >
-    </div>
-    <div
-      class="fixed bottom-0 right-0 w-96 h-96 bg-blue-300 dark:bg-blue-600 dark:opacity-20 rounded-full opacity-30 blur-3xl translate-x-1/4 translate-y-1/4 pointer-events-none"
+    <Navbar />
+    <main
+      id="content"
+      class="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 sm:px-8"
     >
-    </div>
-
-    <div
-      class="fixed w-[200vw] h-[140vh] bg-slate-600 dark:bg-slate-800 -left-[50vw] top-0 z-[999]"
-      id="bg-transition"
-    >
-    </div>
-    <ThemeToggle client:load />
-    <div class="w-full min-h-screen flex flex-col p-8">
-      <div class="w-full h-fit flex justify-center">
-        <Navbar client:only />
-      </div>
-      <article class="h-full">
-        <slot />
-      </article>
-    </div>
+      <slot />
+    </main>
+    <div id="bg-transition" aria-hidden="true"></div>
+    <canvas id="language-cover" aria-hidden="true"></canvas>
+    <script is:inline>
+      // Switching language keeps the reader at the same place on the page.
+      const savedScroll = sessionStorage.getItem("scroll");
+      if (savedScroll) {
+        sessionStorage.removeItem("scroll");
+        const el = document.documentElement;
+        window.scrollTo(0, savedScroll * (el.scrollHeight - window.innerHeight));
+      }
+    </script>
   </body>
 </html>
 
-<style is:global>
-  html {
-    font-family: "Lexend", sans-serif;
-    font-optical-sizing: auto;
-    font-weight: 300;
-    font-style: normal;
-    /* cursor: none; */
-  }
-
-  ::-webkit-scrollbar-track {
-    background-color: transparent;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background-color: #475569;
-    border-radius: 10px;
-  }
-
-  .dark ::-webkit-scrollbar-thumb {
-    background-color: #64748b;
-  }
-
-  ::-webkit-scrollbar {
-    width: 3px;
-  }
-
-  body {
-    background-size: 70px 70px;
-    background-image: radial-gradient(
-      circle,
-      #0000003b 1px,
-      rgba(0, 0, 0, 0) 1px
-    );
-  }
-
-  .dark body {
-    background-image: radial-gradient(
-      circle,
-      rgba(255, 255, 255, 0.1) 1px,
-      rgba(0, 0, 0, 0) 1px
-    );
-  }
-
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none;
-    mix-blend-mode: normal;
-  }
-
-  ::view-transition-old(root) {
-    z-index: 1;
-  }
-
-  ::view-transition-new(root) {
-    z-index: 9999;
-  }
-
-  html {
-    view-transition-name: root;
-  }
-</style>
-
 <script>
   import LocomotiveScroll from "locomotive-scroll";
-  import { animatePageIn } from "@/lib/animation/animation";
+  import { initPageTransitions } from "@/lib/animation/animation";
+  import { initInteractions } from "@/lib/animation/interactions";
+  import "@/lib/utils/cursor";
 
-  const locomotiveScroll = new LocomotiveScroll({
-    lenisOptions: {
-      wrapper: window,
-      content: document.documentElement,
-      lerp: 0.1,
-      duration: 1.2,
-      orientation: "vertical",
-      gestureOrientation: "vertical",
-      smoothWheel: true,
-      wheelMultiplier: 1,
-      touchMultiplier: 2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-    },
-  });
+  initPageTransitions();
+  initInteractions();
 
-  // window.addEventListener("DOMContentLoaded", () => {
-  //   animatePageIn();
-  // });
-
-  const bgTransition = document.getElementById("bg-transition") as HTMLElement;
-
-  window.addEventListener("pageshow", () => {
-    if (bgTransition) {
-      animatePageIn();
-    }
-  });
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    new LocomotiveScroll({
+      lenisOptions: {
+        lerp: 0.1,
+        duration: 1.2,
+        orientation: "vertical",
+        gestureOrientation: "vertical",
+        smoothWheel: true,
+        wheelMultiplier: 1,
+        touchMultiplier: 2,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      },
+    });
+  }
 </script>

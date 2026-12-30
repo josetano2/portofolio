@@ -1,85 +1,53 @@
 ---
 import { Image } from "astro:assets";
 import type { IStack } from "../../lib/models/model";
+import { localPath, toLang, ui } from "@/lib/i18n";
 
 interface Props {
-  key: string;
+  slug: string;
   name: string;
   description: string;
   stacks: IStack[];
   thumbnail: ImageMetadata;
+  wide?: boolean;
 }
 
-const { key, name, description, stacks, thumbnail } = Astro.props;
+const { slug, name, description, stacks, thumbnail, wide } = Astro.props;
+const lang = toLang(Astro.params.lang);
 ---
 
-<div
-  class="w-full h-fit gap-2 cursor-pointer border-2 border-slate-800 dark:border-slate-600 p-3 bg-white dark:bg-slate-800/30 backdrop-blur-sm group card-parent box-border transition-colors duration-300"
-  data-cursor-text={name}
-  data-key={key}
+<a
+  href={localPath(`/projects/${slug}`, lang)}
+  data-astro-prefetch
+  data-cursor-text={ui[lang].view}
+  class="frame lift flex h-full flex-col p-3"
 >
-  <div class="w-full h-72 overflow-hidden relative">
-    <div
-      class="w-screen h-full bg-black dark:bg-slate-900 absolute z-20 opacity-0 xl:opacity-10 2xl:opacity-10 group-hover:opacity-0 transition-opacity ease-in"
-    >
+  <Image
+    class:list={[
+      "w-full flex-1 object-cover object-top",
+      wide ? "aspect-video md:aspect-[21/9]" : "aspect-video",
+    ]}
+    src={thumbnail}
+    alt=""
+    widths={wide ? [640, 1280, 2000] : [640, 1120]}
+    sizes={wide
+      ? "(min-width: 1152px) 1060px, 92vw"
+      : "(min-width: 1152px) 520px, (min-width: 768px) 46vw, 92vw"}
+    loading={wide ? "eager" : "lazy"}
+  />
+  <div class="flex items-end justify-between gap-4 px-1 pb-1 pt-4">
+    <div>
+      <h2 class="text-xl font-semibold text-ink">{name}</h2>
+      <p>{description}</p>
     </div>
-    <Image
-      class="object-cover object-top w-full h-full transition-transform ease-in duration-[0.15s] scale-[1]"
-      src={thumbnail}
-      alt="tes"
-      densities={[1.5, 2]}
-    />
+    <ul class="flex shrink-0 gap-3 text-muted">
+      {
+        stacks.map((s) => (
+          <li>
+            <s.icon size={20} title={s.name} />
+          </li>
+        ))
+      }
+    </ul>
   </div>
-  <div class="pt-6">
-    <div class="flex items-center justify-between w-full">
-      <p class="text-xl 2xl:text-2xl font-bold text-slate-900 dark:text-white">
-        {name}
-      </p>
-      <div class="flex gap-3 text-slate-700 dark:text-slate-300">
-        {
-          stacks.map((s) => {
-            return <s.icon size={21} />;
-          })
-        }
-      </div>
-    </div>
-    <p class="text-base 2xl:text-lg text-slate-700 dark:text-slate-300">
-      {description}
-    </p>
-  </div>
-</div>
-
-<script>
-  import { animatePageOut } from "@/lib/animation/animation";
-  import gsap from "gsap";
-
-  document.addEventListener("DOMContentLoaded", () => {
-    const cards = document.querySelectorAll(
-      ".card-parent"
-    ) as NodeListOf<HTMLElement>;
-    cards.forEach((card) => {
-      const key = card.dataset.key;
-      card.addEventListener("click", () => animatePageOut("/projects/" + key));
-
-      card.addEventListener("mouseenter", () => {
-        const isDark = document.documentElement.classList.contains("dark");
-        gsap.to(card, {
-          duration: 0.5,
-          scale: 1.05,
-          ease: "power1.out",
-          boxShadow: isDark
-            ? "2px 3px 0px 0px #475569"
-            : "2px 3px 0px 0px black",
-        });
-      });
-      card.addEventListener("mouseleave", () => {
-        gsap.to(card, {
-          duration: 0.5,
-          scale: 1,
-          ease: "power1.out",
-          boxShadow: "0px 0px 0px 0px transparent",
-        });
-      });
-    });
-  });
-</script>
+</a>

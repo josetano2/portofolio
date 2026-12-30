@@ -1,13 +1,364 @@
-@import url("https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap");
-
-
-::selection {
-  color: #ffffff;
-  background: #475569;
+// Slate ink from the original theme, with Japanese indigo as the one accent.
+:root {
+  --page: 245 246 248;
+  --card: 255 255 255;
+  --raised: 233 236 241;
+  --ink: 20 26 38;
+  --soft: 71 82 100;
+  --muted: 94 105 124;
+  --accent: 38 84 138;
+  --dot: rgb(20 26 38 / 0.2);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
 }
 
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+.dark {
+  --page: 14 19 28;
+  --card: 21 27 38;
+  --raised: 31 39 53;
+  --ink: 238 240 245;
+  --soft: 170 178 193;
+  --muted: 135 145 163;
+  --accent: 134 178 226;
+  --dot: rgb(238 240 245 / 0.11);
+  color-scheme: dark;
+}
+
+html {
+  font-family: "Lexend Variable", sans-serif;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--muted)) transparent;
+}
+
+html:lang(ja) {
+  font-family: "Lexend Variable", "Zen Kaku Gothic New", "Hiragino Sans", sans-serif;
+  line-break: strict;
+  word-break: auto-phrase;
+}
+
+body {
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+::selection {
+  color: rgb(var(--page));
+  background: rgb(var(--accent));
+}
+
+:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 4px;
+}
+
+.title {
+  @apply text-balance text-4xl font-semibold leading-tight tracking-tight text-ink sm:text-5xl;
+}
+
+// The prompt sign of the hero, silent for screen readers where supported.
+.title::before {
+  content: "> ";
+  content: "> " / "";
+  color: rgb(var(--accent));
+}
+
+.heading {
+  @apply text-2xl font-semibold text-ink;
+}
+
+.copy {
+  @apply max-w-[65ch] text-base leading-relaxed text-soft sm:text-lg sm:leading-relaxed;
+}
+
+html:lang(ja) :is(.title, .heading) {
+  @apply font-bold tracking-normal;
+}
+
+html:lang(ja) .copy {
+  line-height: 1.85;
+}
+
+// Square frame with a hard shadow.
+.frame {
+  @apply border-2 border-ink bg-card;
+}
+
+.lift {
+  position: relative;
+  transition:
+    transform 0.18s var(--ease),
+    box-shadow 0.18s var(--ease);
+
+  &:hover,
+  &:focus-visible {
+    transform: translate(-3px, -3px);
+    box-shadow: 6px 6px 0 rgb(var(--accent));
+
+    // Fills the spot the element moved out of, or hovering an edge flickers.
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0 -8px -8px 0;
+    }
+  }
+
+  &:active {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+.btn {
+  @apply inline-flex h-12 items-center border-2 border-ink px-5 font-medium;
+}
+
+// Nav letters roll up one after another.
+.roll {
+  display: inline-flex;
+  overflow: hidden;
+
+  &-char {
+    position: relative;
+    display: inline-block;
+    transition: transform 0.35s var(--ease) calc(var(--i) * 20ms);
+
+    &::after {
+      content: attr(data-char);
+      position: absolute;
+      inset: 0;
+      color: rgb(var(--accent));
+      transform: translateY(170%) rotate(8deg);
+      transition: transform 0.35s var(--ease) calc(var(--i) * 20ms);
+    }
+  }
+
+  &:hover &-char,
+  &:focus-visible &-char {
+    transform: translateY(-170%);
+
+    &::after {
+      transform: translateY(170%);
+    }
+  }
+}
+
+// Gallery map: countries appear from west to east, the open one turns indigo.
+.asia path {
+  fill: none;
+  stroke: rgb(var(--muted) / 0.45);
+  stroke-width: 0.62;
+  stroke-linecap: round;
+  transition: stroke 0.4s var(--ease);
+  animation: country 0.5s var(--ease) calc(var(--from) * 700ms + var(--wait, 0ms)) both;
+
+  &.visited {
+    stroke: rgb(var(--ink) / 0.75);
+  }
+
+  &.open {
+    stroke: rgb(var(--accent));
+  }
+}
+
+@keyframes country {
+  from {
+    opacity: 0;
+  }
+}
+
+// Undoes the zoom of the map, so pins keep their size.
+.pin {
+  scale: calc(1 / var(--zoom, 1));
+}
+
+.panel {
+  animation: rise 0.45s var(--ease) both;
+
+  @media (min-width: 768px) {
+    animation: panel 0.6s var(--ease) both;
+  }
+}
+
+@keyframes panel {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+// Entrance: one short rise. --n staggers, --wait holds until a cover has opened.
+.rise {
+  animation: rise 0.5s var(--ease) calc(var(--n, 0) * 50ms + var(--wait, 0ms)) both;
+}
+
+[data-enter="page"] {
+  --wait: 180ms;
+}
+
+[data-enter="flaps"] {
+  --wait: 1050ms;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+// Page change: the curved slate curtain.
+#bg-transition {
+  position: fixed;
+  z-index: 999;
+  top: 0;
+  left: -50vw;
+  width: 200vw;
+  height: 110vh;
+  background: #1f2735;
+  visibility: hidden;
+  pointer-events: none;
+
+  .dark & {
+    background: #2a3447;
+  }
+
+  [data-leave="page"] & {
+    visibility: visible;
+    animation: curtain-close 0.42s var(--ease) both;
+  }
+
+  [data-enter="page"] & {
+    visibility: visible;
+    animation: curtain-open 0.45s cubic-bezier(0.6, 0, 0.8, 0.4) both;
+  }
+}
+
+@keyframes curtain-close {
+  from {
+    transform: translateY(100%);
+    border-radius: 100% 100% 0 0;
+  }
+}
+
+@keyframes curtain-open {
+  to {
+    transform: translateY(-100%);
+    border-radius: 0 0 100% 100%;
+    visibility: hidden;
+  }
+}
+
+// Language change: flaps.ts draws the cover on this canvas.
+#language-cover {
+  --tile: #232c3c;
+  --seam: #0d121b;
+  --fold: #1a2130;
+  --cell: 88px;
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  pointer-events: none;
+
+  @media (max-width: 640px) {
+    --cell: 60px;
+  }
+
+  [data-leave="flaps"] & {
+    visibility: visible;
+  }
+
+  // Closed from first paint. The late fade only matters if the script never runs.
+  [data-enter="flaps"] & {
+    visibility: visible;
+    animation: cover-failsafe 0.3s 4s forwards;
+  }
+
+  // The same blank board flaps.ts draws: one tile, repeated from the center.
+  [data-enter="flaps"] & {
+    background:
+      linear-gradient(90deg, var(--seam) 2px, transparent 0 calc(100% - 2px), var(--seam) 0),
+      linear-gradient(
+        var(--seam) 2px,
+        var(--tile) 0 calc(50% - 1px),
+        var(--fold) 0 calc(50% + 1px),
+        var(--tile) 0 calc(100% - 2px),
+        var(--seam) 0
+      );
+    background-position: center;
+    background-size: var(--cell) var(--cell);
+  }
+}
+
+@keyframes cover-failsafe {
+  to {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+// Theme change: the new theme grows as a circle from the button.
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  #bg-transition,
+  #language-cover {
+    display: none;
+  }
+}
+
+// Sparks and shockwave of a click (interactions.ts)
+.impact-layer {
+  position: fixed;
+  z-index: 200;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+
+  :is(div, b, i) {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  b {
+    width: 104px;
+    height: 104px;
+    margin: -52px;
+    border: 4px solid rgb(var(--accent));
+  }
+
+  i {
+    width: 22px;
+    height: 4px;
+    margin: -2px -11px;
+    background: rgb(var(--accent));
+  }
+}
+
+// Cursor follower (mouse-follower)
 $mf-color-base: #000 !default;
-$mf-color-text: #fff !default;
+$mf-color-text: rgb(var(--page)) !default;
 
 .mf-cursor {
   $root: &;
@@ -36,7 +387,7 @@ $mf-color-text: #fff !default;
     height: 48px;
     transform: scale(0.2);
 
-    background: #475569;
+    background: rgb(var(--accent));
     border-radius: 50%;
 
     transition:
@@ -55,6 +406,12 @@ $mf-color-text: #fff !default;
       &:before {
         background: invert($mf-color-base);
       }
+    }
+  }
+
+  &.-big {
+    &:before {
+      transform: scale(1.8);
     }
   }
 
@@ -82,7 +439,7 @@ $mf-color-text: #fff !default;
   &.-icon {
     &:before {
       transform: scale(1);
-      opacity: 0.75;
+      opacity: 0.2;
     }
 
     &.-active:before {

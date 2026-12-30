@@ -1,0 +1,108 @@
+---
+import { FiMoon, FiSun } from "react-icons/fi";
+import { Routes } from "@/lib/routes/routes";
+import { basePath, localPath, toLang, ui } from "@/lib/i18n";
+
+const lang = toLang(Astro.params.lang);
+const t = ui[lang];
+const current = basePath(Astro.url.pathname);
+// The 404 page has no Japanese twin, so its switch leads to the home page.
+const switchTo = current === "/404" ? "/" : current;
+const other = lang === "ja" ? "en" : "ja";
+---
+
+<header
+  class="relative z-30 mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-4 sm:px-8 sm:py-8"
+>
+  <nav aria-label={t.navLabel} class="flex w-full justify-between gap-3 text-sm font-medium sm:w-auto sm:gap-8 sm:text-base">
+    {
+      Routes.map((r) => {
+        const active =
+          r.path === "/" ? current === "/" : current.startsWith(r.path);
+        return (
+          <a
+            href={localPath(r.path, lang)}
+            aria-current={active ? "page" : undefined}
+            aria-label={r.name[lang]}
+            data-cursor-icon=" "
+            data-astro-prefetch
+            class="roll min-w-11 whitespace-nowrap py-3 text-muted sm:py-2.5 aria-[current]:text-ink"
+          >
+            {[...r.name[lang]].map((char, i) => (
+              <span
+                class="roll-char"
+                aria-hidden="true"
+                style={`--i:${i}`}
+                data-char={char === " " ? "\u00A0" : char}
+              >
+                {char === " " ? "\u00A0" : char}
+              </span>
+            ))}
+          </a>
+        );
+      })
+    }
+  </nav>
+
+  <div class="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+    <a
+      href={localPath(switchTo, other)}
+      hreflang={other}
+      lang={other}
+      data-switch-language
+      data-astro-prefetch
+      data-cursor-icon=" "
+      class="magnet flex h-11 items-center whitespace-nowrap border-2 border-ink px-3 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent"
+    >
+      {other === "ja" ? "日本語" : "English"}
+    </a>
+    <button
+      id="theme-toggle"
+      type="button"
+      aria-label={t.theme}
+      data-cursor-icon=" "
+      class="magnet grid h-11 w-11 place-items-center text-soft transition-colors hover:text-ink"
+    >
+      <FiMoon className="dark:hidden" size={18} />
+      <FiSun className="hidden dark:block" size={18} />
+    </button>
+  </div>
+</header>
+
+<script>
+  const button = document.getElementById("theme-toggle")!;
+
+  const toggle = () => {
+    const dark = document.documentElement.classList.toggle("dark");
+    localStorage.setItem("theme", dark ? "dark" : "light");
+  };
+
+  button.addEventListener("click", () => {
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || still) return toggle();
+
+    const { left, top, width, height } = button.getBoundingClientRect();
+    const x = left + width / 2;
+    const y = top + height / 2;
+    const radius = Math.hypot(
+      Math.max(x, innerWidth - x),
+      Math.max(y, innerHeight - y),
+    );
+
+    document.startViewTransition(toggle).ready.then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${radius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: 700,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          pseudoElement: "::view-transition-new(root)",
+        },
+      );
+    }).catch(() => {}); // a second click skips the first animation
+  });
+</script>

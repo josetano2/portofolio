@@ -1,123 +1,54 @@
-import gsap from "gsap";
+import { flaps, FLAPS_MS } from "./flaps";
+import { toLang, type Lang } from "../i18n";
 
-export const animatePageIn = () => {
-  const bgTransition = document.getElementById("bg-transition");
+// data-leave closes a cover here, data-enter opens it on the next page.
+// The page curtain is CSS (see index.scss). Changing language draws
+// a departure board on a canvas.
+const root = document.documentElement;
 
-  if (bgTransition) {
-    gsap.fromTo(
-      bgTransition,
-      {
-        y: "0%",
-        borderRadius: "0",
-      },
-      {
-        duration: 0.4,
-        y: "-100%",
-        // ease: "Back.out(1.7)",
-        ease: "power1.in",
-        scale: 1,
-        borderRadius: "0% 0% 100% 100%",
-      },
-    );
+const COVER_MS = { page: 440, flaps: FLAPS_MS };
+
+const canvas = document.getElementById("language-cover") as HTMLCanvasElement;
+
+/** With `to`, the page is left for that language, otherwise for another page. */
+const leave = (href: string, to?: Lang) => {
+  if (root.dataset.leave) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    window.location.href = href;
+    return;
   }
+  const cover = to ? "flaps" : "page";
+  delete root.dataset.enter;
+  root.dataset.leave = cover;
+  if (to) flaps(canvas, "cover", to);
+  setTimeout(() => {
+    sessionStorage.setItem("enter", cover);
+    window.location.href = href;
+  }, COVER_MS[cover]);
 };
 
-export const animatePageOut = (href: string) => {
-  const bgTransition = document.getElementById("bg-transition");
-
-  if (bgTransition) {
-    gsap.fromTo(
-      bgTransition,
-      {
-        y: "100%",
-        borderRadius: "0",
-      },
-      {
-        duration: 0.4,
-        y: "-10%",
-        ease: "power1.out",
-        scale: 1,
-        borderRadius: "100% 100% 0% 0%",
-        onComplete: () => {
-          window.location.href = href;
-        },
-      },
-    );
+export const initPageTransitions = () => {
+  if (root.dataset.enter === "flaps") {
+    flaps(canvas, "reveal", toLang(root.lang));
+    canvas.style.background = "none";
   }
-};
 
-export const hoverEffect = (topChar: string, bottomChar: string) => {
-  gsap.to(topChar, {
-    y: -35,
-    duration: 0.5,
-    stagger: 0.025,
-    opacity: 0,
-    ease: "power2.out",
-    rotation: -5,
+  document.addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const link = (e.target as Element).closest<HTMLAnchorElement>("a[href^='/']");
+    if (!link || link.target) return;
+
+    e.preventDefault();
+    const switchesLanguage = "switchLanguage" in link.dataset;
+    if (switchesLanguage) {
+      const max = root.scrollHeight - window.innerHeight;
+      sessionStorage.setItem("scroll", String(max > 0 ? window.scrollY / max : 0));
+    }
+    leave(link.href, switchesLanguage ? toLang(link.hreflang) : undefined);
   });
-  gsap.to(bottomChar, {
-    y: -35,
-    duration: 0.5,
-    stagger: 0.025,
-    opacity: 1,
-    ease: "power2.out",
-    rotation: 0,
+
+  // Back/forward cache restores the page exactly as it was left: covered.
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) delete root.dataset.leave;
   });
-};
-
-export const exitHoverEffect = (topChar: string, bottomChar: string) => {
-  gsap.to(topChar, {
-    y: 0,
-    duration: 0.4,
-    stagger: 0.02,
-    opacity: 1,
-    ease: "power2.inOut",
-    rotation: 0,
-  });
-  gsap.to(bottomChar, {
-    y: 0,
-    duration: 0.4,
-    stagger: 0.02,
-    opacity: 0,
-    ease: "power2.inOut",
-    rotation: 5,
-  });
-};
-
-const getCurrentTheme = (): "light" | "dark" => {
-  return document.documentElement.classList.contains("dark") ? "dark" : "light";
-};
-
-export const buttonHoverEffect = (id: string) => {
-  const buttonRef = document.getElementById(id);
-  const currentTheme = getCurrentTheme();
-
-  if (buttonRef) {
-    buttonRef.classList.add("button-hover-active");
-    
-    gsap.to(buttonRef, {
-      duration: 0.3,
-      scale: 1.1,
-      backgroundColor: "#475569",
-      ease: "power1.out",
-      boxShadow: currentTheme === "dark" ? "0px 6px 0px 0px #1e293b" : "0px 6px 0px 0px black",
-    });
-  }
-};
-
-export const buttonExitHoverEffect = (id: string) => {
-  const buttonRef = document.getElementById(id);
-  const currentTheme = getCurrentTheme();
-
-  if (buttonRef) {
-    buttonRef.classList.remove("button-hover-active");
-    
-    gsap.to(buttonRef, {
-      duration: 0.3,
-      scale: 1,
-      backgroundColor: "transparent",
-      ease: "power1.out",
-      boxShadow: currentTheme === "dark" ? "0px 0px 0px 0px #1e293b" : "0px 0px 0px 0px black",
-    });
-  }
 };

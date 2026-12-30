@@ -2,19 +2,14 @@ import React from "react";
 import Typewriter from "typewriter-effect";
 
 interface ITypewriterText {
-  className: string;
+  strings: string[];
 }
 
-export default function TypewriterText({ className }: ITypewriterText) {
+export default function TypewriterText({ strings }: ITypewriterText) {
   return (
-    <div className={className}>
-      <Typewriter
-        options={{
-          strings: ["Hello", "你好", "おはよう", "Halo"],
-          autoStart: true,
-          loop: true,
-        }}
-      />
-    </div>
+    <Typewriter
+      component="span"
+      options={{ strings, autoStart: true, loop: true }}
+    />
   );
 }
