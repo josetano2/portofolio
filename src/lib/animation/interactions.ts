@@ -83,21 +83,16 @@ const magnets = () => {
   });
 };
 
-/** The letters of the name hop up under the pointer, and the portrait turns to face it. */
+/** The letters of the name hop up under the pointer. */
 const hero = () => {
   const name = document.querySelector<HTMLElement>("[data-name]");
-  const portrait = document.querySelector<HTMLElement>("[data-tilt]");
-  if (!name || !portrait) return;
+  if (!name) return;
 
   const letters = [...name.children].map((el) => {
     const letter = el as HTMLElement;
     const to = (prop: string) => gsap.quickTo(letter, prop, { duration: 0.5, ease: "power3" });
     return { letter, y: to("y"), rotation: to("rotation") };
   });
-
-  gsap.set(portrait, { transformPerspective: 1000 });
-  const turnX = gsap.quickTo(portrait, "rotationX", { duration: 0.7, ease: "power3" });
-  const turnY = gsap.quickTo(portrait, "rotationY", { duration: 0.7, ease: "power3" });
 
   const reach = 170;
   window.addEventListener("pointermove", (e) => {
@@ -109,19 +104,6 @@ const hero = () => {
       const push = Math.max(0, 1 - Math.hypot(dx, dy) / reach) ** 2;
       y(push * -22);
       rotation(clamp(-1, 1, dx / 60) * push * 10);
-    });
-
-    const across = e.clientX / window.innerWidth - 0.5;
-    const down = e.clientY / window.innerHeight - 0.5;
-    turnY(across * 12);
-    turnX(down * -10);
-    // The hard shadow falls away from the pointer, as if it were the light.
-    gsap.to(portrait, {
-      "--shadow-x": `${12 - across * 16}px`,
-      "--shadow-y": `${12 - down * 16}px`,
-      duration: 0.7,
-      ease: "power3",
-      overwrite: "auto",
     });
   });
 };

@@ -8,11 +8,11 @@ export const Routes = [
     path: "/projects",
   },
   {
-    name: { en: "About Me", ja: "プロフィール" },
+    name: { en: "About me", ja: "プロフィール" },
     path: "/about-me",
   },
-  // {
-  //   name: { en: "Gallery", ja: "ギャラリー" },
-  //   path: "/gallery",
-  // },
+  {
+    name: { en: "Gallery", ja: "ギャラリー" },
+    path: "/gallery",
+  },
 ];

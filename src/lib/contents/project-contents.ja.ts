@@ -8,8 +8,8 @@ export const labels: Record<string, string> = {
   "Programming Languages": "プログラミング言語",
   Database: "データベース",
   Frameworks: "フレームワーク",
-  "2nd Winner of CodeFest Hackathon 3.0": "CodeFest Hackathon 3.0 準優勝",
-  "2nd Winner of CodeFest Chain Fusion Hackathon":
+  "2nd place, CodeFest Hackathon 3.0": "CodeFest Hackathon 3.0 準優勝",
+  "2nd place, CodeFest Chain Fusion Hackathon":
     "CodeFest Chain Fusion Hackathon 準優勝",
   "Best Teaching Index": "Best Teaching Index（最優秀授業評価）",
   "Garudahacks Hackathon": "Garudahacks ハッカソン",

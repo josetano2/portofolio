@@ -23,9 +23,15 @@ const url = (l: "en" | "ja") => new URL(localPath(path, l), Astro.site).href;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/favicon.ico" />
-    <link rel="canonical" href={url(lang)} />
-    <link rel="alternate" hreflang="en" href={url("en")} />
-    <link rel="alternate" hreflang="ja" href={url("ja")} />
+    {
+      path !== "/404" && (
+        <>
+          <link rel="canonical" href={url(lang)} />
+          <link rel="alternate" hreflang="en" href={url("en")} />
+          <link rel="alternate" hreflang="ja" href={url("ja")} />
+        </>
+      )
+    }
     <meta name="description" content={t.metaDescription} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={t.metaDescription} />

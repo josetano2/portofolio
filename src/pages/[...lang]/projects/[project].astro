@@ -1,10 +1,12 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import Footer from "@/components/astro/Footer.astro";
-import { getImage, Image } from "astro:assets";
+import Lightbox from "@/components/astro/Lightbox.astro";
+import { Image } from "astro:assets";
 import { FaGithub, FaGlobe, FaRegFileLines } from "react-icons/fa6";
 import { getProjects } from "@/lib/contents/localized";
 import { langPaths, localPath, toLang, ui } from "@/lib/i18n";
+import { fullSize } from "@/lib/utils/full-size";
 
 export const getStaticPaths = () =>
   langPaths().flatMap(({ params }) =>
@@ -15,7 +17,10 @@ export const getStaticPaths = () =>
 
 const lang = toLang(Astro.params.lang);
 const t = ui[lang];
-const project = getProjects(lang)[Astro.params.project];
+const projects = getProjects(lang);
+const project = projects[Astro.params.project];
+const slugs = Object.keys(projects);
+const nextSlug = slugs[(slugs.indexOf(Astro.params.project) + 1) % slugs.length];
 
 const links = [
   { label: t.demo, href: project.demo, icon: FaGlobe },
@@ -26,21 +31,22 @@ const links = [
 const gallery = await Promise.all(
   (project.imageDetails ?? []).map(async (src) => ({
     src,
-    full: await getImage({ src, width: Math.min(src.width, 1920) }),
+    full: await fullSize(src),
   })),
 );
+// Phone screens are shown whole; a wide crop would leave most of them blank.
+const phones = gallery.every(({ src }) => src.height > src.width * 1.5);
 ---
 
 <Layout title={project.name}>
   <a
     href={localPath("/projects", lang)}
     data-cursor-icon=" "
-    class="mt-2 w-fit py-2 text-sm font-medium text-muted transition-colors hover:text-accent"
+    class="mt-2 w-fit py-3 text-sm font-medium text-muted transition-colors hover:text-accent"
   >
     &larr; {t.allProjects}
   </a>
   <h1 class="title rise pb-8 pt-2">
-    <span class="text-accent" aria-hidden="true">&gt;</span>
     {project.name}
   </h1>
 
@@ -91,7 +97,7 @@ const gallery = await Promise.all(
                     href={l.href}
                     target="_blank"
                     data-cursor-icon=" "
-                    class="flex items-center gap-3 py-1 underline decoration-muted underline-offset-4 transition-colors hover:text-accent"
+                    class="flex items-center gap-3 py-2.5 underline decoration-muted underline-offset-4 transition-colors hover:text-accent"
                   >
                     <l.icon size={20} aria-hidden="true" />
                     {l.label}
@@ -107,7 +113,7 @@ const gallery = await Promise.all(
 
   {
     gallery.length > 0 && (
-      <ul class="mt-16 grid gap-6 sm:grid-cols-2">
+      <ul class:list={["mt-16 grid", phones ? "grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4" : "gap-6 sm:grid-cols-2"]}>
         {gallery.map(({ src, full }, i) => (
           <li data-reveal>
             <button
@@ -117,11 +123,13 @@ const gallery = await Promise.all(
               data-cursor-text={t.view}
             >
               <Image
-                class="aspect-video w-full object-cover"
+                class:list={["w-full", !phones && "aspect-video object-cover object-top"]}
                 src={src}
                 alt={`${project.name} ${t.screenshot} ${i + 1}`}
-                widths={[640, 1120]}
-                sizes="(min-width: 1152px) 530px, (min-width: 640px) 46vw, 92vw"
+                widths={phones ? [320] : [640, 1120]}
+                sizes={phones
+                  ? "(min-width: 1024px) 250px, (min-width: 640px) 30vw, 45vw"
+                  : "(min-width: 1152px) 530px, (min-width: 640px) 46vw, 92vw"}
               />
             </button>
           </li>
@@ -130,35 +138,19 @@ const gallery = await Promise.all(
     )
   }
 
-  <dialog
-    id="lightbox"
-    data-lenis-prevent
-    class="max-h-none max-w-none bg-transparent p-0 backdrop:bg-black/85"
+  <a
+    href={localPath(`/projects/${nextSlug}`, lang)}
+    data-astro-prefetch
+    data-cursor-text={t.view}
+    class="frame lift mt-16 flex items-center justify-between gap-6 p-5 sm:p-6"
   >
-    <button type="button" aria-label={t.close} class="block cursor-zoom-out">
-      <img
-        class="max-h-[88vh] max-w-[92vw] border-2 border-white object-contain"
-        alt=""
-      />
-    </button>
-  </dialog>
+    <span>
+      <span class="block text-sm text-muted">{t.nextProject}</span>
+      <span class="heading mt-1 block">{projects[nextSlug].name}</span>
+    </span>
+    <span class="text-2xl text-accent" aria-hidden="true">&rarr;</span>
+  </a>
+
+  <Lightbox />
   <Footer />
 </Layout>
-
-<script>
-  const dialog = document.getElementById("lightbox") as HTMLDialogElement;
-  const image = dialog.querySelector("img")!;
-
-  document
-    .querySelectorAll<HTMLButtonElement>(".lightbox-trigger")
-    .forEach((trigger) => {
-      trigger.addEventListener("click", () => {
-        image.src = trigger.dataset.full!;
-        image.alt = trigger.querySelector("img")!.alt;
-        dialog.showModal();
-      });
-    });
-
-  // Image and backdrop both close it; Escape is native to <dialog>.
-  dialog.addEventListener("click", () => dialog.close());
-</script>

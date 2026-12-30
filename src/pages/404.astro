@@ -1,0 +1,21 @@
+---
+import Layout from "@/layouts/Layout.astro";
+
+// One static file answers every wrong address, so it speaks both languages.
+---
+
+<Layout title="Page not found">
+  <div class="flex flex-1 flex-col items-start justify-center pb-24">
+    <h1 class="title rise">Page not found</h1>
+    <p class="copy rise mt-4" style="--n:1">
+      This address does not lead anywhere. It may have moved or been mistyped.
+    </p>
+    <p class="copy rise mt-2" lang="ja" style="--n:1">
+      お探しのページは見つかりませんでした。
+    </p>
+    <div class="rise mt-8 flex flex-wrap gap-4" style="--n:2">
+      <a href="/" data-cursor-icon=" " class="btn lift bg-ink text-page">Back to home</a>
+      <a href="/ja" lang="ja" data-cursor-icon=" " class="btn lift bg-card text-ink">ホームへ戻る</a>
+    </div>
+  </div>
+</Layout>

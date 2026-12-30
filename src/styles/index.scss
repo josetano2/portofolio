@@ -59,6 +59,13 @@ body {
   @apply text-balance text-4xl font-semibold leading-tight tracking-tight text-ink sm:text-5xl;
 }
 
+// The prompt sign of the hero, silent for screen readers where supported.
+.title::before {
+  content: "> ";
+  content: "> " / "";
+  color: rgb(var(--accent));
+}
+
 .heading {
   @apply text-2xl font-semibold text-ink;
 }
@@ -136,6 +143,49 @@ html:lang(ja) .copy {
     &::after {
       transform: translateY(170%);
     }
+  }
+}
+
+// Gallery map: countries appear from west to east, the open one turns indigo.
+.asia path {
+  fill: none;
+  stroke: rgb(var(--muted) / 0.45);
+  stroke-width: 0.62;
+  stroke-linecap: round;
+  transition: stroke 0.4s var(--ease);
+  animation: country 0.5s var(--ease) calc(var(--from) * 700ms + var(--wait, 0ms)) both;
+
+  &.visited {
+    stroke: rgb(var(--ink) / 0.75);
+  }
+
+  &.open {
+    stroke: rgb(var(--accent));
+  }
+}
+
+@keyframes country {
+  from {
+    opacity: 0;
+  }
+}
+
+// Undoes the zoom of the map, so pins keep their size.
+.pin {
+  scale: calc(1 / var(--zoom, 1));
+}
+
+.panel {
+  animation: rise 0.45s var(--ease) both;
+
+  @media (min-width: 768px) {
+    animation: panel 0.6s var(--ease) both;
+  }
+}
+
+@keyframes panel {
+  from {
+    transform: translateX(100%);
   }
 }
 
